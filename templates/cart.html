@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('ตะกร้า') }}{% endblock %}
+{% block content %}
+<div class="hero compact-hero">
+  <div>
+    <div class="eyebrow">{{ t('ตะกร้าของฉัน') }}</div>
+    <h1>{{ t('หน้าตะกร้า') }}</h1>
+    <p>{{ t('สรุปรายการสินค้าในตะกร้า พร้อมตรวจสอบคำเตือนสำหรับผู้แพ้อาหาร') }}</p>
+  </div>
+  <div class="hero-mark">🛒</div>
+</div>
+
+{% if items %}
+<div class="cart-layout">
+  <section class="cart-items">
+    {% for item in items %}
+      {% set p=item.product %}
+      <article class="panel cart-item">
+        <div class="cart-image">
+          {% if p.image_path %}
+            <img src="{{ p.image_path if p.image_path.startswith('http') else url_for('static', filename=p.image_path) }}" alt="{{ t(p.product_name) }}">
+          {% else %}
+            <div class="no-image">{{ t('ไม่มีรูป') }}</div>
+          {% endif %}
+        </div>
+        <div class="cart-body">
+          <div class="eyebrow">{{ t(p.category_name) }}</div>
+          <h2>{{ t(p.product_name) }}</h2>
+          <p>{{ t(p.description) }}</p>
+          {% if p.allergens %}
+            <div class="allergen-box"><strong>{{ t('คำเตือน') }}:</strong> {{ t('คำเตือนสำหรับผู้แพ้อาหาร') }} — {{ t(p.allergens) }}</div>
+          {% endif %}
+          <div class="cart-meta">
+            <span>฿{{ p.price|money }}</span>
+            <span class="pill {{ 'low' if p.stock<=5 else 'completed' }}">{{ t('คงเหลือ') }} {{ p.stock }}</span>
+          </div>
+        </div>
+        <div class="cart-controls">
+          <form method="post" action="{{ url_for('cart_update') }}" class="qty-stepper">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="product_id" value="{{ p.product_id }}">
+            <button class="step-btn" name="action" value="dec" title="{{ t('ลดจำนวน') }}">−</button>
+            <span class="qty-value">{{ item.qty }}</span>
+            <button class="step-btn" name="action" value="inc" title="{{ t('เพิ่มจำนวน') }}">＋</button>
+          </form>
+          <div class="line-total">฿{{ item.subtotal|money }}</div>
+          <form method="post" action="{{ url_for('cart_update') }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="product_id" value="{{ p.product_id }}">
+            <button class="btn small danger" name="action" value="remove">{{ t('นำออก') }}</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+
+  <aside class="panel cart-summary">
+    <h2>{{ t('ยอดรวมโดยประมาณ') }}</h2>
+    <div class="summary-row"><span>{{ t('จำนวนรวมในตะกร้า') }}</span><strong>{{ count }}</strong></div>
+    <div class="summary-row total-row"><span>{{ t('ยอดรวม') }}</span><strong>฿{{ total|money }}</strong></div>
+    <p class="muted">{{ t('คำเตือนตัวอย่าง โปรดตรวจสอบส่วนผสมจริงกับร้าน') }}</p><p class="muted">{{ t('ไม่มีการชำระเงินจริง ระบบนี้เป็นตัวอย่างสำหรับการเรียน') }}</p>
+    <form method="post" action="{{ url_for('cart_checkout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="field pickup-field"><label for="pickup_date">{{ t('วันรับขนม') }} *</label><input id="pickup_date" name="pickup_date" type="date" min="{{ min_pickup }}" value="{{ min_pickup }}" required><small>{{ t('กรุณาเลือกวันรับตั้งแต่วันพรุ่งนี้') }}</small></div>
+      <button class="btn checkout-btn">{{ t('สั่งซื้อจากตะกร้า') }} →</button>
+    </form>
+    <a class="btn secondary" href="{{ url_for('shop') }}">← {{ t('กลับไปเลือกสินค้า') }}</a>
+  </aside>
+</div>
+{% else %}
+<section class="panel empty-cart">
+  <h2>{{ t('ยังไม่มีสินค้าในตะกร้า') }}</h2>
+  <p>{{ t('เลือกสินค้าแล้วกดใส่ตะกร้าได้เลย') }}</p>
+  <a class="btn" href="{{ url_for('shop') }}">{{ t('กลับไปเลือกสินค้า') }}</a>
+</section>
+{% endif %}
+{% endblock %}

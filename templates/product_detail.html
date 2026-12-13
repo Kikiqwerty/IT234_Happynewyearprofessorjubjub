@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ t(product.product_name) }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('shop') }}">← {{ t('กลับไปที่เมนู') }}</a>
+<div class="panel product-detail-layout">
+  <div class="detail-image-wrap">
+    {% if product.image_path %}
+      <img class="detail-image" src="{{ product.image_path if product.image_path.startswith('http') else url_for('static', filename=product.image_path) }}" alt="{{ t(product.product_name) }}">
+    {% else %}
+      <div class="detail-image no-image">{{ t('ไม่มีรูป') }}</div>
+    {% endif %}
+  </div>
+  <div class="detail-content">
+    <div class="eyebrow">{{ t(product.category_name) }}</div>
+    <h1>{{ t(product.product_name) }}</h1>
+    <p class="detail-description">{{ t(product.description) }}</p>
+
+    <div class="detail-info-grid">
+      <div class="panel slim-panel">
+        <div class="eyebrow">{{ t('ราคา') }}</div>
+        <strong class="detail-price">฿{{ product.price|money }}</strong>
+      </div>
+      <div class="panel slim-panel">
+        <div class="eyebrow">{{ t('จำนวนคงเหลือ') }}</div>
+        <strong class="detail-stock">{{ product.stock }} {{ t('ชิ้น') }}</strong>
+      </div>
+    </div>
+
+    <div class="allergen-box">
+      <strong>{{ t('คำเตือนสำหรับผู้แพ้อาหาร') }}</strong>
+      {% if product.allergens %}<p>{{ t(product.allergens) }}</p>{% endif %}
+      <p class="muted">{{ t('คำเตือนตัวอย่าง โปรดตรวจสอบส่วนผสมจริงกับร้าน') }}</p>
+    </div>
+
+    <form method="post" action="{{ url_for('cart_add') }}" class="detail-add-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="product_id" value="{{ product.product_id }}">
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <label>{{ t('จำนวน') }}
+        <input class="qty" name="quantity" type="number" min="1" max="{{ product.stock }}" value="1" {{ 'disabled' if product.stock==0 else '' }}>
+      </label>
+      <button class="btn" {{ 'disabled' if product.stock==0 else '' }}>🛒 {{ t('ใส่ตะกร้า') }}</button>
+    </form>
+    {% if product.stock==0 %}<small>{{ t('สินค้าหมด') }}</small>{% endif %}
+  </div>
+</div>
+
+{% if related %}
+<section class="spaced">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">{{ t('สินค้า') }}</div>
+      <h2>{{ t('เมนูใกล้เคียง') }}</h2>
+    </div>
+  </div>
+  <div class="shop-grid">
+    {% for p in related %}
+      <article class="product-card panel">
+        <a class="product-image-link" href="{{ url_for('product_detail', pid=p.product_id) }}">
+          <div class="product-art image-card">
+            {% if p.image_path %}
+              <img src="{{ p.image_path if p.image_path.startswith('http') else url_for('static', filename=p.image_path) }}" alt="{{ t(p.product_name) }}">
+            {% else %}
+              <div class="no-image">{{ t('ไม่มีรูป') }}</div>
+            {% endif %}
+          </div>
+        </a>
+        <div class="eyebrow">{{ t(p.category_name) }}</div>
+        <h3><a class="product-title-link" href="{{ url_for('product_detail', pid=p.product_id) }}">{{ t(p.product_name) }}</a></h3>
+        <p>{{ t(p.description) }}</p>
+        <div class="product-meta"><strong>฿{{ p.price|money }}</strong><span class="pill {{ 'low' if p.stock<=5 else 'completed' }}">{{ p.stock }} {{ t('ชิ้น') }}</span></div>
+        <a class="btn secondary small" href="{{ url_for('product_detail', pid=p.product_id) }}">{{ t('ดูรายละเอียด') }}</a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Sweet Bakery{% endblock %} | Smart Bakery Pre-Order</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Libre+Baskerville:wght@400;700&family=Mitr:wght@300;400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head>
+<body class="{{ 'guest' if not user else '' }}">
+{% if user %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-icon">✿</span>
+      <span>Sweet Bakery<small>{{ t('ร้านเบเกอรี่ • ระบบจัดการ') }}</small></span>
+    </a>
+    <div class="nav-label">{{ t('พื้นที่ทำงาน') }}</div>
+    <nav>
+      {% if user.role=='owner' %}
+        {% for key,label,symbol in nav %}
+          <a class="nav-link {{ 'active' if active==key else '' }}" href="{{ url_for(key) if key in ['home','orders','production'] else url_for('listing',table=key) }}"><span class="nav-icon">{{ symbol }}</span>{{ t(label) }}</a>
+        {% endfor %}
+      {% else %}
+        <a class="nav-link {{ 'active' if active=='shop' else '' }}" href="{{ url_for('shop') }}"><span class="nav-icon">☰</span>{{ t('เมนูขนม') }}</a>
+        <a class="nav-link {{ 'active' if active=='cart' else '' }}" href="{{ url_for('cart') }}"><span class="nav-icon">🛒</span>{{ t('ตะกร้า') }}{% if cart_count %}<span class="nav-badge">{{ cart_count }}</span>{% endif %}</a>
+        <a class="nav-link {{ 'active' if active=='my_orders' else '' }}" href="{{ url_for('my_orders') }}"><span class="nav-icon">▤</span>{{ t('คำสั่งซื้อของฉัน') }}</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+      <div class="account-label">{{ t('เจ้าของร้าน' if user.role=='owner' else 'ลูกค้าร้าน') }} · {{ user.username }}</div>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn logout">{{ t('ออกจากระบบ') }}</button>
+      </form>
+      <small>IT234 / Mini Project</small>
+    </div>
+  </aside>
+{% endif %}
+<main>
+  <header class="topbar">
+    <span class="top-brand">✿ SMART BAKERY / PRE-ORDER</span>
+    <div class="topbar-actions">
+      {% if user and user.role=='customer' %}
+        <a class="cart-link {{ 'active' if active=='cart' else '' }}" href="{{ url_for('cart') }}">🛒 <span>{{ t('ตะกร้า') }}</span>{% if cart_count %}<strong>{{ cart_count }}</strong>{% endif %}</a>
+      {% endif %}
+      <form method="post" action="{{ url_for('language') }}" class="language-switch" aria-label="Language">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="next" value="{{ request.full_path if request.method=='GET' else request.path }}">
+        {% for code,label in [('en','EN'),('th','ไทย'),('ja','日本語')] %}
+          <button name="lang" value="{{ code }}" class="lang-btn {{ 'selected' if lang==code else '' }}" aria-pressed="{{ 'true' if lang==code else 'false' }}">{{ label }}</button>
+        {% endfor %}
+      </form>
+    </div>
+  </header>
+  <div class="content">
+    {% for type,message in get_flashed_messages(with_categories=true) %}
+      <div role="status" class="alert {{ type }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+    <footer>Smart Bakery Pre-Order System • IT234</footer>
+  </div>
+</main>
+</body>
+</html>

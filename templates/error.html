@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="panel"><h1>{{ error.code }} — {{ t('ไม่สามารถเปิดหน้านี้ได้') }}</h1><p>{{ t(error.description) }}</p><a class="btn" href="{{ url_for('home') }}">{{ t('กลับหน้าแรก') }}</a></section>{% endblock %}
